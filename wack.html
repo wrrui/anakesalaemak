@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whack-a-Box | Created by Adam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .box {
+            transition: all 0.2s ease;
+            transform: scale(0.95);
+        }
+        .box.active {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        .box.hit {
+            transform: scale(0.9);
+            background-color: #4ade80 !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .game-container {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col">
+    <header class="py-4 px-6 bg-gray-800 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">
+                Whack-a-Box
+            </h1>
+            <a href="https://www.instagram.com/a.d.a.m_c.h?igsh=MW9lZXBpbXV1eXJraA%3D%3D&utm_source=qr" 
+               target="_blank" 
+               class="flex items-center space-x-2 hover:text-purple-400 transition-colors">
+                <i class="fab fa-instagram text-xl"></i>
+                <span class="hidden md:inline">@a.d.a.m_c.h</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 flex flex-col items-center justify-center">
+        <div class="w-full max-w-md bg-gray-800 rounded-xl p-6 shadow-xl mb-8 text-center">
+            <div class="flex justify-between items-center mb-4">
+                <div class="text-left">
+                    <p class="text-gray-400">Score</p>
+                    <p id="score" class="text-2xl font-bold">0</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-400">Time</p>
+                    <p id="time" class="text-2xl font-bold">60</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mb-6 game-container">
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="0"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="1"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="2"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="3"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="4"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="5"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="6"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="7"></div>
+                <div class="box bg-purple-600 rounded-lg aspect-square cursor-pointer hover:bg-purple-500 transition-colors" data-index="8"></div>
+            </div>
+            
+            <button id="startBtn" class="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg font-bold hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg">
+                Start Game
+            </button>
+        </div>
+        
+        <div id="gameOver" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+            <div class="bg-gray-800 rounded-xl p-8 max-w-md w-full mx-4 text-center shadow-2xl">
+                <h2 class="text-3xl font-bold mb-4 bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">Game Over!</h2>
+                <p class="text-xl mb-2">Your final score:</p>
+                <p id="finalScore" class="text-4xl font-bold mb-6">0</p>
+                <button id="restartBtn" class="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg font-bold hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg mb-4">
+                    Play Again
+                </button>
+                <p class="text-gray-400 text-sm">Created by Adam</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-4 px-6 bg-gray-800 text-center text-gray-400">
+        <p>© 2023 Whack-a-Box. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const boxes = document.querySelectorAll('.box');
+            const startBtn = document.getElementById('startBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const gameOverModal = document.getElementById('gameOver');
+            const scoreDisplay = document.getElementById('score');
+            const timeDisplay = document.getElementById('time');
+            const finalScoreDisplay = document.getElementById('finalScore');
+            
+            let score = 0;
+            let timeLeft = 60;
+            let gameInterval;
+            let timerInterval;
+            let activeBoxIndex = null;
+            let gameActive = false;
+            
+            // Sound effects
+            const hitSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...'); // Short base64 encoded sound
+            const missSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU...');
+            
+            function playSound(sound) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Sound play prevented:", e));
+            }
+            
+            function getRandomBox() {
+                const randomIndex = Math.floor(Math.random() * boxes.length);
+                return randomIndex !== activeBoxIndex ? randomIndex : getRandomBox();
+            }
+            
+            function activateRandomBox() {
+                if (activeBoxIndex !== null) {
+                    boxes[activeBoxIndex].classList.remove('active');
+                }
+                
+                activeBoxIndex = getRandomBox();
+                boxes[activeBoxIndex].classList.add('active');
+                
+                // Random duration between 0.5 and 1.5 seconds
+                const duration = 500 + Math.random() * 1000;
+                
+                setTimeout(() => {
+                    if (gameActive && boxes[activeBoxIndex].classList.contains('active')) {
+                        boxes[activeBoxIndex].classList.remove('active');
+                        activateRandomBox();
+                    }
+                }, duration);
+            }
+            
+            function startGame() {
+                score = 0;
+                timeLeft = 60;
+                scoreDisplay.textContent = score;
+                timeDisplay.textContent = timeLeft;
+                gameActive = true;
+                
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-50');
+                
+                // Clear any active boxes
+                boxes.forEach(box => {
+                    box.classList.remove('active', 'hit');
+                });
+                
+                // Start game loop
+                gameInterval = setInterval(activateRandomBox, 800);
+                
+                // Start timer
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timeDisplay.textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        endGame();
+                    }
+                }, 1000);
+            }
+            
+            function endGame() {
+                gameActive = false;
+                clearInterval(gameInterval);
+                clearInterval(timerInterval);
+                
+                if (activeBoxIndex !== null) {
+                    boxes[activeBoxIndex].classList.remove('active');
+                    activeBoxIndex = null;
+                }
+                
+                finalScoreDisplay.textContent = score;
+                gameOverModal.classList.remove('hidden');
+                
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-50');
+            }
+            
+            function handleBoxClick(e) {
+                if (!gameActive) return;
+                
+                const box = e.currentTarget;
+                const isActive = box.classList.contains('active');
+                
+                if (isActive) {
+                    // Hit
+                    score++;
+                    scoreDisplay.textContent = score;
+                    box.classList.add('hit');
+                    box.classList.remove('active');
+                    playSound(hitSound);
+                    
+                    setTimeout(() => {
+                        box.classList.remove('hit');
+                    }, 200);
+                } else {
+                    // Miss
+                    playSound(missSound);
+                }
+            }
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', () => {
+                gameOverModal.classList.add('hidden');
+                startGame();
+            });
+            
+            boxes.forEach(box => {
+                box.addEventListener('click', handleBoxClick);
+                
+                // Touch support for mobile
+                box.addEventListener('touchstart', function(e) {
+                    e.preventDefault(); // Prevent scrolling
+                    handleBoxClick(e);
+                }, { passive: false });
+            });
+            
+            // Prevent touchmove to avoid scrolling during gameplay on mobile
+            document.addEventListener('touchmove', function(e) {
+                if (gameActive) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        });
+    </script>
+</body>
+</html>

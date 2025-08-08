@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Match Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .color-display {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        .slider#red::-webkit-slider-thumb {
+            background: #ef4444;
+        }
+        .slider#green::-webkit-slider-thumb {
+            background: #10b981;
+        }
+        .slider#blue::-webkit-slider-thumb {
+            background: #3b82f6;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: fall 3s linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-pink-500 to-purple-600 p-6 text-white">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold">Color Match Challenge</h1>
+                <a href="https://www.instagram.com/a.d.a.m_c.h?igsh=MW9lZXBpbXV1eXJraA%3D%3D&utm_source=qr" 
+                   target="_blank" 
+                   class="text-white hover:text-gray-200 transition">
+                    <i class="fab fa-instagram text-2xl"></i>
+                </a>
+            </div>
+            <p class="mt-2 opacity-90">Match the target color to win!</p>
+        </div>
+
+        <!-- Game Area -->
+        <div class="p-6">
+            <!-- Target Color -->
+            <div class="mb-8">
+                <h2 class="text-lg font-semibold text-gray-700 mb-2">Target Color</h2>
+                <div id="target-color" class="color-display w-full h-20 rounded-lg shadow-md"></div>
+                <div class="flex justify-between mt-2 text-sm text-gray-600">
+                    <span id="target-rgb">RGB: 0, 0, 0</span>
+                    <span id="target-hex">HEX: #000000</span>
+                </div>
+            </div>
+
+            <!-- Player Color -->
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold text-gray-700 mb-2">Your Color</h2>
+                <div id="player-color" class="color-display w-full h-20 rounded-lg shadow-md"></div>
+                <div class="flex justify-between mt-2 text-sm text-gray-600">
+                    <span id="player-rgb">RGB: 0, 0, 0</span>
+                    <span id="player-hex">HEX: #000000</span>
+                </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label for="red" class="flex justify-between text-sm font-medium text-gray-700 mb-1">
+                        <span>Red</span>
+                        <span id="red-value">0</span>
+                    </label>
+                    <input type="range" id="red" min="0" max="255" value="0" 
+                           class="slider w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label for="green" class="flex justify-between text-sm font-medium text-gray-700 mb-1">
+                        <span>Green</span>
+                        <span id="green-value">0</span>
+                    </label>
+                    <input type="range" id="green" min="0" max="255" value="0" 
+                           class="slider w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label for="blue" class="flex justify-between text-sm font-medium text-gray-700 mb-1">
+                        <span>Blue</span>
+                        <span id="blue-value">0</span>
+                    </label>
+                    <input type="range" id="blue" min="0" max="255" value="0" 
+                           class="slider w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Game Info -->
+            <div class="bg-gray-100 p-4 rounded-lg mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm font-medium text-gray-700">Score: <span id="score" class="font-bold">0</span></p>
+                        <p class="text-sm font-medium text-gray-700">Attempts: <span id="attempts" class="font-bold">0</span></p>
+                    </div>
+                    <div id="difference" class="text-sm font-medium">
+                        <span class="text-gray-700">Difference: </span>
+                        <span id="diff-value" class="font-bold">100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex space-x-3">
+                <button id="check-btn" 
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-medium transition">
+                    Check Match
+                </button>
+                <button id="new-color-btn" 
+                        class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg font-medium transition">
+                    New Color
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white rounded-xl p-6 max-w-sm w-full mx-4 text-center">
+                <div id="result-icon" class="text-6xl mb-4">
+                    <!-- Will be filled by JS -->
+                </div>
+                <h2 id="result-title" class="text-2xl font-bold mb-2"></h2>
+                <p id="result-message" class="text-gray-600 mb-4"></p>
+                <p class="text-sm text-gray-500 mb-4">Your score: <span id="final-score" class="font-bold">0</span></p>
+                <button id="close-modal" 
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg font-medium transition">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let targetR = 0, targetG = 0, targetB = 0;
+        let playerR = 0, playerG = 0, playerB = 0;
+        let score = 0;
+        let attempts = 0;
+        let gameActive = true;
+
+        // DOM elements
+        const targetColorEl = document.getElementById('target-color');
+        const playerColorEl = document.getElementById('player-color');
+        const targetRgbEl = document.getElementById('target-rgb');
+        const targetHexEl = document.getElementById('target-hex');
+        const playerRgbEl = document.getElementById('player-rgb');
+        const playerHexEl = document.getElementById('player-hex');
+        const redSlider = document.getElementById('red');
+        const greenSlider = document.getElementById('green');
+        const blueSlider = document.getElementById('blue');
+        const redValue = document.getElementById('red-value');
+        const greenValue = document.getElementById('green-value');
+        const blueValue = document.getElementById('blue-value');
+        const scoreEl = document.getElementById('score');
+        const attemptsEl = document.getElementById('attempts');
+        const diffValue = document.getElementById('diff-value');
+        const checkBtn = document.getElementById('check-btn');
+        const newColorBtn = document.getElementById('new-color-btn');
+        const resultModal = document.getElementById('result-modal');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultMessage = document.getElementById('result-message');
+        const finalScore = document.getElementById('final-score');
+        const closeModal = document.getElementById('close-modal');
+
+        // Initialize game
+        function initGame() {
+            generateTargetColor();
+            updatePlayerColor();
+            updateDifference();
+            gameActive = true;
+        }
+
+        // Generate random target color
+        function generateTargetColor() {
+            targetR = Math.floor(Math.random() * 256);
+            targetG = Math.floor(Math.random() * 256);
+            targetB = Math.floor(Math.random() * 256);
+            
+            const rgbString = `RGB: ${targetR}, ${targetG}, ${targetB}`;
+            const hexString = `HEX: ${rgbToHex(targetR, targetG, targetB)}`;
+            
+            targetColorEl.style.backgroundColor = `rgb(${targetR}, ${targetG}, ${targetB})`;
+            targetRgbEl.textContent = rgbString;
+            targetHexEl.textContent = hexString;
+        }
+
+        // Update player color based on slider values
+        function updatePlayerColor() {
+            playerR = parseInt(redSlider.value);
+            playerG = parseInt(greenSlider.value);
+            playerB = parseInt(blueSlider.value);
+            
+            redValue.textContent = playerR;
+            greenValue.textContent = playerG;
+            blueValue.textContent = playerB;
+            
+            const rgbString = `RGB: ${playerR}, ${playerG}, ${playerB}`;
+            const hexString = `HEX: ${rgbToHex(playerR, playerG, playerB)}`;
+            
+            playerColorEl.style.backgroundColor = `rgb(${playerR}, ${playerG}, ${playerB})`;
+            playerRgbEl.textContent = rgbString;
+            playerHexEl.textContent = hexString;
+        }
+
+        // Convert RGB to Hex
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+        }
+
+        // Calculate color difference (0-100%)
+        function calculateDifference() {
+            const maxDiff = Math.sqrt(3 * Math.pow(255, 2));
+            const diff = Math.sqrt(
+                Math.pow(targetR - playerR, 2) + 
+                Math.pow(targetG - playerG, 2) + 
+                Math.pow(targetB - playerB, 2)
+            );
+            return Math.round(100 - (diff / maxDiff) * 100);
+        }
+
+        // Update difference display
+        function updateDifference() {
+            const diff = calculateDifference();
+            diffValue.textContent = `${diff}%`;
+            
+            // Change color based on difference
+            if (diff >= 90) {
+                diffValue.className = "font-bold text-green-600";
+            } else if (diff >= 70) {
+                diffValue.className = "font-bold text-yellow-500";
+            } else if (diff >= 50) {
+                diffValue.className = "font-bold text-orange-500";
+            } else {
+                diffValue.className = "font-bold text-red-600";
+            }
+        }
+
+        // Check if player matched the color
+        function checkMatch() {
+            if (!gameActive) return;
+            
+            attempts++;
+            attemptsEl.textContent = attempts;
+            
+            const diff = calculateDifference();
+            
+            if (diff >= 95) { // Perfect match
+                score += 100;
+                showResult(true);
+            } else if (diff >= 90) { // Very close
+                score += 80;
+                showResult(true);
+            } else if (diff >= 85) { // Close
+                score += 60;
+                showResult(true);
+            } else if (diff >= 80) { // Somewhat close
+                score += 40;
+                showResult(true);
+            } else {
+                showResult(false);
+            }
+            
+            scoreEl.textContent = score;
+        }
+
+        // Show result modal
+        function showResult(success) {
+            gameActive = false;
+            
+            if (success) {
+                resultIcon.innerHTML = '<i class="fas fa-trophy text-yellow-500"></i>';
+                resultTitle.textContent = 'Congratulations!';
+                resultMessage.textContent = 'You matched the color!';
+                createConfetti();
+            } else {
+                resultIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+                resultTitle.textContent = 'Try Again';
+                resultMessage.textContent = 'Your color doesn\'t match closely enough.';
+            }
+            
+            finalScore.textContent = score;
+            resultModal.classList.remove('hidden');
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+
+        // Event listeners
+        redSlider.addEventListener('input', () => {
+            updatePlayerColor();
+            updateDifference();
+        });
+        
+        greenSlider.addEventListener('input', () => {
+            updatePlayerColor();
+            updateDifference();
+        });
+        
+        blueSlider.addEventListener('input', () => {
+            updatePlayerColor();
+            updateDifference();
+        });
+        
+        checkBtn.addEventListener('click', checkMatch);
+        
+        newColorBtn.addEventListener('click', () => {
+            generateTargetColor();
+            redSlider.value = 0;
+            greenSlider.value = 0;
+            blueSlider.value = 0;
+            updatePlayerColor();
+            updateDifference();
+            gameActive = true;
+        });
+        
+        closeModal.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            generateTargetColor();
+            redSlider.value = 0;
+            greenSlider.value = 0;
+            blueSlider.value = 0;
+            updatePlayerColor();
+            updateDifference();
+            gameActive = true;
+        });
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
